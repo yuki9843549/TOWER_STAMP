@@ -84,6 +84,12 @@ h1{font-size:20px;line-height:1.45;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:30;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .hide{display:none!important}
+/* 通信中の表示（この間はボタンを押せない） */
+.busy{position:fixed;inset:0;z-index:40;background:rgba(244,241,234,.72);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.busy.on{display:flex}
+.busy .spin{width:44px;height:44px;border-radius:50%;border:4px solid #CFE3DD;border-top-color:var(--main);animation:spin .8s linear infinite}
+.busy p{font-size:14px;font-weight:700;color:var(--main)}
+@keyframes spin{to{transform:rotate(360deg)}}
 .loading{text-align:center;padding:60px 0;color:var(--mute);font-size:14px}
 footer{font-size:11px;color:var(--mute);text-align:center;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -150,6 +156,7 @@ footer{font-size:11px;color:var(--mute);text-align:center;margin-top:18px}
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="busy" id="busy" role="status" aria-live="polite"><div class="spin"></div><p id="busyMsg">処理中…</p></div>
 
 <script>
 /* ===== 設定 ===== */
@@ -166,7 +173,19 @@ const DEMO = !CONFIG.LIFF_ID || !CONFIG.API_URL || params.has('demo');
 let state = null, selectedCompany = null, useTarget = null, coolTimer = null;
 
 /* ===== API（本番：GAS／デモ：端末内に保存） ===== */
-const api = DEMO ? demoApi() : realApi();
+const rawApi = DEMO ? demoApi() : realApi();
+
+/* 通信中は画面全体を覆い、ボタンの二度押しを防ぐ */
+const BUSY_MSG = {companies: '読み込み中…', me: '読み込み中…', register: '登録しています…', stamp: '押印しています…', useCoupon: 'クーポンを使用済みにしています…'};
+let busy = false;
+const api = async (action, data) => {
+  if (busy) throw new Error('処理中です。少しお待ちください');
+  busy = true;
+  $('busyMsg').textContent = BUSY_MSG[action] || '処理中…';
+  $('busy').classList.add('on');
+  try { return await rawApi(action, data); }
+  finally { busy = false; $('busy').classList.remove('on'); }
+};
 
 function realApi(){
   return async (action, data = {}) => {
@@ -241,7 +260,7 @@ function render(s, popIndex){
     <div class="coupon${c.usedAt ? ' used' : ''}">
       <div class="yen">500<small>円引き</small></div>
       <div class="body"><b>タワー内 全店舗で使えます</b>${c.usedAt ? '使用済み ' + fmt(c.usedAt) : '発行 ' + fmt(c.issuedAt)}</div>
-      ${c.usedAt ? '<span class="use">使用済み</span>' : `<button class="use" data-use="${c.id}">使う</button>`}
+      ${c.usedAt ? '' : `<button class="use" data-use="${c.id}">使う</button>`}
     </div>`).join('') : '<p class="empty">スタンプを10個集めると、クーポンが届きます。</p>';
   $('hist').innerHTML = (s.history || []).length ? s.history.map(h => `<li>${h.shop || '店舗'}<span>${fmt(h.at)}</span></li>`).join('') : '<li><span>まだスタンプはありません</span></li>';
   startCooldown();
