@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TOWER STAMP｜デジタルスタンプカード（サンプル）</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{
+  --bg:#F4F1EA; --card:#FFFFFF; --ink:#26302E; --mute:#6E7673; --line:#E3DED3;
+  --main:#1F6F5C; --main-dk:#175545; --accent:#E8913A; --accent-dk:#B86A1F; --soft:#E7F1EE; --warn:#B4472F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.app{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+.demo-bar{background:#26302E;color:#fff;font-size:12px;text-align:center;padding:6px 10px}
+.demo-bar b{color:#F6C27C}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
+.brand{font-weight:800;letter-spacing:.12em;font-size:15px;color:var(--main)}
+.brand small{display:block;font-size:10.5px;letter-spacing:.06em;color:var(--mute);font-weight:500}
+.who{font-size:12px;color:var(--mute);text-align:right}
+.who b{display:block;color:var(--ink);font-size:13px}
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(38,48,46,.06);margin-bottom:14px}
+h1{font-size:20px;line-height:1.45;margin-bottom:6px}
+.lead{font-size:13.5px;color:var(--mute);margin-bottom:16px}
+.select-list{display:grid;gap:8px}
+.select-list button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.select-list button:active,.select-list button.on{border-color:var(--main);background:var(--soft)}
+.select-list button span{color:var(--mute);font-size:12px}
+.btn{display:block;width:100%;padding:15px;border-radius:999px;font-weight:700;font-size:16px;text-align:center;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:var(--main);color:#fff}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;color:var(--main);border:1.5px solid var(--main)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.note{font-size:12px;color:var(--mute);margin-top:10px;text-align:center}
+/* card */
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.card-head h2{font-size:15px;letter-spacing:.04em}
+.count{font-size:13px;color:var(--mute)}
+.count b{font-size:26px;color:var(--main);margin-right:2px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed #CFC8BA;display:grid;place-items:center;font-size:12px;color:#B8B0A1;position:relative}
+.slot.full{border:0;background:var(--main);color:#fff}
+.slot.full::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55)}
+.slot.full svg{width:55%;height:55%}
+.slot.goal{border-color:var(--accent);color:var(--accent);font-weight:700}
+.slot.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.progress{font-size:13px;text-align:center;margin-bottom:14px}
+.progress b{color:var(--accent-dk)}
+.cool{font-size:12.5px;color:var(--warn);text-align:center;margin-top:10px;min-height:1.6em}
+/* coupons */
+.coupon{display:flex;gap:14px;align-items:center;border:1.5px solid var(--accent);border-radius:14px;padding:14px;margin-top:10px;background:#FFF8F0;position:relative;overflow:hidden}
+.coupon::before,.coupon::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--card);border:1.5px solid var(--accent);transform:translateY(-50%)}
+.coupon::before{left:-10px}.coupon::after{right:-10px}
+.coupon .yen{font-size:24px;font-weight:800;color:var(--accent-dk);white-space:nowrap;padding-left:6px}
+.coupon .yen small{font-size:12px}
+.coupon .body{flex:1;font-size:12px;color:var(--mute)}
+.coupon .body b{display:block;font-size:14px;color:var(--ink)}
+.coupon .use{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:9px 12px;border-radius:999px;white-space:nowrap}
+.coupon.used{border-color:var(--line);background:#F6F5F2;filter:grayscale(1);opacity:.75}
+.coupon.used::before,.coupon.used::after{border-color:var(--line)}
+.coupon.used .use{background:#9A9A9A}
+.empty{font-size:13px;color:var(--mute);text-align:center;padding:10px 0 2px}
+.hist{list-style:none;font-size:13px}
+.hist li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border:0}
+.hist span{color:var(--mute)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,26,24,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:17px;margin-bottom:6px}
+.sheet p{font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.code-input{display:flex;gap:8px;margin-bottom:12px}
+.code-input input{flex:1;font-size:24px;letter-spacing:.3em;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit}
+.code-input input:focus{outline:none;border-color:var(--main)}
+.err{color:var(--warn);font-size:12.5px;min-height:1.5em;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+.loading{text-align:center;padding:60px 0;color:var(--mute);font-size:14px}
+footer{font-size:11px;color:var(--mute);text-align:center;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo-bar hide" id="demoBar">デモモードで表示中（データはこの端末にだけ保存）　デモ用の店舗コード：<b id="demoCode"></b></div>
+<div class="app">
+  <header>
+    <div class="brand">TOWER STAMP<small>サンプルタワー 店舗共通スタンプカード</small></div>
+    <div class="who hide" id="who">勤務先<b id="whoCompany"></b></div>
+  </header>
+
+  <div class="loading" id="loading">読み込み中…</div>
+
+  <!-- 会社の選択 -->
+  <section class="panel hide" id="viewCompany">
+    <h1>はじめに、勤務先の会社を<br>選んでください</h1>
+    <p class="lead">会社ごとの利用状況の集計にだけ使います。氏名などの個人情報はお預かりしません。</p>
+    <div class="select-list" id="companyList"></div>
+    <button class="btn btn-main" id="btnRegister" style="margin-top:16px" disabled>この会社で登録する</button>
+  </section>
+
+  <!-- スタンプカード -->
+  <section class="hide" id="viewCard">
+    <div class="panel">
+      <div class="card-head"><h2>スタンプカード</h2><div class="count"><b id="stampCount">0</b>/ 10</div></div>
+      <div class="stamps" id="stamps"></div>
+      <p class="progress" id="progress"></p>
+      <button class="btn btn-main" id="btnStamp">スタンプを押してもらう</button>
+      <p class="cool" id="cool"></p>
+    </div>
+    <div class="panel">
+      <div class="card-head"><h2>クーポン</h2><div class="count" id="couponCount"></div></div>
+      <div id="coupons"></div>
+    </div>
+    <div class="panel">
+      <div class="card-head"><h2>最近のスタンプ</h2></div>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <footer>※このページは制作サンプルです。店舗・ビル・会社名はすべて架空です。</footer>
+  </section>
+</div>
+
+<!-- 押印 -->
+<div class="modal" id="mStamp">
+  <div class="sheet">
+    <h3>スタンプを押す</h3>
+    <p>お会計のときに、店員さんから店舗コードを教えてもらうか、レジ横のQRコードを読み取ってください。</p>
+    <button class="btn btn-accent hide" id="btnScan" style="margin-bottom:12px">QRコードを読み取る</button>
+    <div class="code-input"><input id="codeInput" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="off"></div>
+    <div class="err" id="codeErr"></div>
+    <div class="row"><button class="btn btn-ghost" data-close>やめる</button><button class="btn btn-main" id="btnCode">押印する</button></div>
+  </div>
+</div>
+
+<!-- クーポン使用 -->
+<div class="modal" id="mUse">
+  <div class="sheet">
+    <h3>クーポンを使用しますか？</h3>
+    <p>必ず<strong>店員さんに画面を見せながら</strong>押してください。使用済みにすると元に戻せません。</p>
+    <div class="row"><button class="btn btn-ghost" data-close>まだ使わない</button><button class="btn btn-accent" id="btnUse">使用済みにする</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 設定 ===== */
+const CONFIG = {
+  LIFF_ID: '2012951639-wc0kI53I',          // LINE Developersで発行したLIFF ID（空ならデモモード）
+  API_URL: 'https://script.google.com/macros/s/AKfycbySy6fB0pCjBjz4IHJ-VVg4cM2afpIsSErrn_hLIaIUORnr8LmA8rREo0DyziY4hg/exec',          // GASのWebアプリのURL
+  STAMPS_PER_COUPON: 10,
+  DEMO_COOLDOWN_SEC: 20 // デモ用の連続押印の制限（本番の値はサーバー側で設定）
+};
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const DEMO = !CONFIG.LIFF_ID || !CONFIG.API_URL || params.has('demo');
+let state = null, selectedCompany = null, useTarget = null, coolTimer = null;
+
+/* ===== API（本番：GAS／デモ：端末内に保存） ===== */
+const api = DEMO ? demoApi() : realApi();
+
+function realApi(){
+  return async (action, data = {}) => {
+    const idToken = liff.getIDToken();
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'}, // プリフライトを避ける
+      body: JSON.stringify({action, idToken, ...data})
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'エラーが発生しました');
+    return json;
+  };
+}
+
+function demoApi(){
+  const KEY = 'towerstamp_demo_v1';
+  const companies = ['株式会社サンプル商事','ミライ設計株式会社','あおぞら法律事務所','北斗システムズ株式会社','グリーンリーフ保険'];
+  const today = () => new Date().toISOString().slice(0,10);
+  const demoCode = () => { let h = 0; for (const c of 'demo' + today()) h = (h * 31 + c.charCodeAt(0)) % 1000000; return String(h).padStart(6,'0'); };
+  $('demoBar').classList.remove('hide'); $('demoCode').textContent = demoCode();
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { return {}; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} };
+  let mem = load();
+  const view = () => ({ok:true, company: mem.company || null, stamps: mem.stamps || 0, coupons: mem.coupons || [], history: (mem.history || []).slice(-5).reverse(), lastStampAt: mem.lastStampAt || null, cooldownSec: CONFIG.DEMO_COOLDOWN_SEC});
+  return async (action, data = {}) => {
+    await new Promise(r => setTimeout(r, 250));
+    if (action === 'companies') return {ok:true, companies};
+    if (action === 'me') return view();
+    if (action === 'register') { if (!companies.includes(data.company)) throw new Error('会社を選んでください'); mem.company = data.company; save(mem); return view(); }
+    if (action === 'stamp') {
+      if (!mem.company) throw new Error('会社が未登録です');
+      if (String(data.code) !== demoCode()) throw new Error('店舗コードが違います');
+      const now = Date.now();
+      if (mem.lastStampAt && now - mem.lastStampAt < CONFIG.DEMO_COOLDOWN_SEC * 1000) throw new Error('続けて押印できません。少し時間をおいてください');
+      mem.stamps = (mem.stamps || 0) + 1; mem.lastStampAt = now;
+      (mem.history = mem.history || []).push({at: now, shop: 'デモ店舗'});
+      let issued = null;
+      if (mem.stamps >= CONFIG.STAMPS_PER_COUPON) { mem.stamps -= CONFIG.STAMPS_PER_COUPON; issued = {id: 'C' + now, issuedAt: now, usedAt: null}; (mem.coupons = mem.coupons || []).push(issued); }
+      save(mem); return {...view(), issued};
+    }
+    if (action === 'useCoupon') {
+      const c = (mem.coupons || []).find(x => x.id === data.couponId);
+      if (!c) throw new Error('クーポンが見つかりません');
+      if (c.usedAt) throw new Error('このクーポンは使用済みです');
+      c.usedAt = Date.now(); save(mem); return view();
+    }
+    throw new Error('不明な操作です');
+  };
+}
+
+/* ===== 画面 ===== */
+const fmt = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+const show = id => { ['loading','viewCompany','viewCard'].forEach(v => $(v).classList.toggle('hide', v !== id)); };
+const STAMP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+
+function render(s, popIndex){
+  state = s;
+  if (!s.company) return renderCompany();
+  $('who').classList.remove('hide'); $('whoCompany').textContent = s.company;
+  const n = s.stamps, per = CONFIG.STAMPS_PER_COUPON;
+  $('stampCount').textContent = n;
+  $('stamps').innerHTML = Array.from({length: per}, (_, i) =>
+    i < n ? `<div class="slot full${i === popIndex ? ' pop' : ''}">${STAMP_SVG}</div>`
+          : `<div class="slot${i === per - 1 ? ' goal' : ''}">${i === per - 1 ? '500円' : i + 1}</div>`).join('');
+  $('progress').innerHTML = `あと<b>${per - n}個</b>で、<b>500円引き</b>クーポン`;
+  const unused = s.coupons.filter(c => !c.usedAt);
+  $('couponCount').textContent = unused.length ? `使えるクーポン ${unused.length}枚` : '';
+  const list = [...s.coupons].sort((a,b) => (!!a.usedAt - !!b.usedAt) || b.issuedAt - a.issuedAt).slice(0, 6);
+  $('coupons').innerHTML = list.length ? list.map(c => `
+    <div class="coupon${c.usedAt ? ' used' : ''}">
+      <div class="yen">500<small>円引き</small></div>
+      <div class="body"><b>タワー内 全店舗で使えます</b>${c.usedAt ? '使用済み ' + fmt(c.usedAt) : '発行 ' + fmt(c.issuedAt)}</div>
+      ${c.usedAt ? '<span class="use">使用済み</span>' : `<button class="use" data-use="${c.id}">使う</button>`}
+    </div>`).join('') : '<p class="empty">スタンプを10個集めると、クーポンが届きます。</p>';
+  $('hist').innerHTML = (s.history || []).length ? s.history.map(h => `<li>${h.shop || '店舗'}<span>${fmt(h.at)}</span></li>`).join('') : '<li><span>まだスタンプはありません</span></li>';
+  startCooldown();
+  show('viewCard');
+}
+
+async function renderCompany(){
+  show('viewCompany');
+  const {companies} = await api('companies');
+  $('companyList').innerHTML = companies.map(c => `<button data-c="${c}">${c}<span>選択</span></button>`).join('');
+}
+
+function startCooldown(){
+  clearInterval(coolTimer);
+  const tick = () => {
+    if (!state || !state.lastStampAt) { $('cool').textContent = ''; $('btnStamp').disabled = false; return; }
+    const left = Math.ceil((state.lastStampAt + state.cooldownSec * 1000 - Date.now()) / 1000);
+    if (left > 0) { $('btnStamp').disabled = true; $('cool').textContent = `次のスタンプは ${left >= 60 ? Math.ceil(left/60) + '分' : left + '秒'}後から押せます`; }
+    else { $('btnStamp').disabled = false; $('cool').textContent = ''; clearInterval(coolTimer); }
+  };
+  tick(); coolTimer = setInterval(tick, 1000);
+}
+
+/* ===== 操作 ===== */
+$('companyList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  selectedCompany = b.dataset.c;
+  document.querySelectorAll('#companyList button').forEach(x => x.classList.toggle('on', x === b));
+  $('btnRegister').disabled = false;
+});
+$('btnRegister').onclick = async () => {
+  try { render(await api('register', {company: selectedCompany})); toast('登録しました'); } catch(err) { toast(err.message); }
+};
+const open = id => $(id).classList.add('open');
+const close = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) close(); }));
+
+$('btnStamp').onclick = () => { $('codeInput').value = ''; $('codeErr').textContent = ''; open('mStamp'); setTimeout(() => $('codeInput').focus(), 200); };
+
+async function doStamp(code){
+  const before = state.stamps;
+  try {
+    const s = await api('stamp', {code});
+    close();
+    render(s, s.issued ? null : before);
+    toast(s.issued ? 'クーポンが届きました！' : 'スタンプを押しました');
+  } catch(err) { $('codeErr').textContent = err.message; }
+}
+$('btnCode').onclick = () => { const v = $('codeInput').value.trim(); if (!/^\d{6}$/.test(v)) { $('codeErr').textContent = '6桁の数字を入力してください'; return; } doStamp(v); };
+$('btnScan').onclick = async () => {
+  try { const r = await liff.scanCodeV2(); if (r && r.value) doStamp(r.value.trim()); } catch(err) { $('codeErr').textContent = 'QRコードを読み取れませんでした。店舗コードを入力してください'; }
+};
+
+$('coupons').addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (!b) return; useTarget = b.dataset.use; open('mUse'); });
+$('btnUse').onclick = async () => {
+  try { render(await api('useCoupon', {couponId: useTarget})); close(); toast('クーポンを使用済みにしました'); }
+  catch(err) { close(); toast(err.message); }
+};
+
+/* ===== 起動 ===== */
+(async () => {
+  try {
+    if (!DEMO) {
+      await liff.init({liffId: CONFIG.LIFF_ID});
+      if (!liff.isLoggedIn()) { liff.login(); return; }
+      if (liff.isApiAvailable && liff.isApiAvailable('scanCodeV2')) $('btnScan').classList.remove('hide');
+    }
+    render(await api('me'));
+  } catch(err) {
+    $('loading').textContent = '読み込みに失敗しました：' + err.message;
+  }
+})();
+</script>
+</body>
+</html>
